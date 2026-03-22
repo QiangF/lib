@@ -1,0 +1,141 @@
+* box BoxGroove
+箱孔型
+Exactly two of ``ground_width``, ``even_ground_width``, ``usable_width`` and ``flank_angle`` must be given,
+but not ``ground_width`` and ``even_ground_width`` at the same time.
+Widths are always measured at the intersection of the extrapolated ground, face and flanks.
+All angles are measured in ° (degree).
+
+:param r1: radius 1 (face/flank)
+:param r2: radius 2 (flank/ground)
+:param depth: maximum depth
+:param ground_width: width of the groove ground
+:param even_ground_width: width of the even ground line
+:param usable_width: usable width of the groove
+:param flank_angle: inclination angle of the flanks
+:param pad_angle: angle between z-axis and the roll face padding
+
+参数：usable_width,depth,ground_width,r1,r2
+|        |     |       |       | ground_width | depth |       | radius(flank/ground) | radius(face/flank) |           |
+| 连轧   | box | H(mm) | A(mm) | a(mm)        | h(mm) | e(mm) | R(mm)                | r(mm)              | α(°)    |
+| pyroll |     |       | bkn   | bd           | d     | 辊缝  | r2                   | r1                 | α1=90-α |
+
+* ov CircularOvalGroove
+椭圆孔型
+
+Give exactly two of ``r2``, ``depth`` or ``usable_width``.
+
+:param r1: radius 1 (face/flank)
+:param r2: radius 2 (flank/ground)
+:param depth: maximum depth
+:param usable_width: usable width
+:param pad_angle: angle between z-axis and the roll face padding
+
+参数：r1,r2,depth
+|        |    |       |       | depth(maximum depth) |       | radius(flank/ground) | radius(face/flank) |
+| 连轧   | ov | H(mm) | A(mm) | h(mm)                | e(mm) | R(mm)                | r(mm)              |
+| pyroll |    |       | W     | d                    |       | r2                   | r1                 |
+
+* ovp Oval3RadiiFlankedGroove
+变形椭圆
+Widths are always measured at the intersection of the extrapolated ground, face and flanks.
+All angles are measured in ° (degree).
+
+:param r1: radius 1 (face/flank)
+:param r2: radius 2 (flank/ground)
+:param r3: radius 3 (ground)
+:param depth: maximum depth
+:param usable_width: usable width of the groove
+
+:param flank_angle: inclination angle of the flanks
+:param flank_width: horizontal extent of the flanks
+:param flank_height: vertical extent of the flanks
+:param flank_length: length of the flanks
+
+:param pad_angle: angle between z-axis and the roll face padding
+
+参数：r1,r2,r3,depth,flank_angle,usable_width
+|        |     |       | usable_width | depth(maximum depth) |       | radius(ground) | radius(flank/ground) | radius(face/flank) | flank_angle |
+| 连轧   | ovp | H(mm) | A(mm)        | h(mm)                | e(mm) | R(mm)          | R1                   | r(mm)              | α          |
+| pyroll |     |       | bkn          | d                    |       | r3             | r2                   | r1                 | α1=90-α   |
+
+* r FalseRoundGroove
+棒材中间圆孔型
+All angles are measured in ° (degree).
+Give exactly two of ``r2``, ``depth`` or ``usable_width``.
+Give exactly one of ``flank_angle``, ``flank_width``, ``flank_height`` or ``flank_length``.
+
+:param r1: radius 1 (face/flank)
+:param r2: radius 2 (flank/ground)
+:param depth: maximum depth
+:param usable_width: usable width
+
+:param flank_angle: inclination angle of the flanks
+:param flank_width: horizontal extent of the flanks
+:param flank_height: vertical extent of the flanks
+:param flank_length: length of the flanks
+:param pad_angle: angle between z-axis and the roll face padding
+
+参数：depth,r1,r2,flank_angle
+|          |    |       |       | depth(maximum depth) |       | radius(ground) | radius(face/flank) | flank_angle |
+| 连轧     | r  | H(mm) | A(mm) | h(mm)                | e(mm) | R(mm)          | r(mm)              | α(o)       |
+| 连轧 bgv | rd | H(mm) | A(mm) | h(mm)                | e(mm) | R(mm)          | 0                  | α(o)       |
+| pyroll   |    |       |       |                      |       |                |                    |             |
+
+* rf Oval3RadiiGroove
+成品圆
+Widths are always measured at the intersection of the extrapolated ground, face and flanks.
+
+:param r1: radius 1 (face/flank)
+:param r2: radius 2 (flank/ground)
+:param r3: radius 3 (ground)
+:param depth: maximum depth
+:param usable_width: usable width of the groove
+:param pad_angle: angle between z-axis and the roll face padding
+
+参数：depth,r1,r2,r3,usable_width
+
+|        |     |       | usable_width | depth(maximum depth) |       | radius(ground) | radius(flank/ground) | radius(face/flank) |       |
+| 连轧   | rf  | H(mm) | A(mm)        | h(mm)                | e(mm) | R(mm)          | R1                   | r(mm)              | α(o) |
+| 连轧   | tmb | H(mm) | A(mm)        | h(mm)                | e(mm) | R(mm)          | R1                   | 0                  | α(o) |
+| pyroll |     |       | bkn          |                      |       | r3             | r2                   | r1                 |       |
+
+* code
+if groove_type == 'box':
+    s = roller_box(s, par_str,groove_p,roller_radius, closed)
+elif groove_type == 'r':
+    s =roller_r(s, par_str,groove_p,roller_radius, closed)
+elif groove_type == 'rf':
+    s = roller_rf(s, par_str,groove_p,roller_radius, closed)
+elif groove_type == 'ov' and groove.lower().startswith('rd13'):
+    s = roller_rd13(s, par_str,groove_p,roller_radius, closed)
+elif groove_type == 'ov':
+    print("roller ov")
+    s = roller_ov(s, par_str,groove_p,roller_radius, closed)
+elif groove_type == 'ovp':
+    s = roller_ovp(s, par_str,groove_p,roller_radius, closed)
+else: # groove_type == 'rd' or groove_type == 'bo' or groove_type == 'frd':
+    s = roller_tmb(s, par_str,groove_p,roller_radius, closed)
+
+* others
+** RoundGroove
+** ConstrictedBoxGroove
+** SquareGroove
+** DiamondGroove
+** FalseRoundGroove
+** oval
+*** UpsetOvalGroove
+
+:param r1: radius 1 (face/flank)
+:param r2: radius 2 (flank/ground)
+:param r3: radius 3 (ground)
+:param depth: maximum depth
+:param usable_width: usable width of the groove
+
+*** FlatOvalGroove
+*** SwedishOvalGroove
+*** ConstrictedSwedishOvalGroove
+*** Oval3RadiiGroove
+*** Oval3RadiiFlankedGroove
+** SplineGroove
+** GenericElongationGroove
+** FlatGroove
